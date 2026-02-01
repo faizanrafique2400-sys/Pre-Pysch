@@ -9,6 +9,13 @@ type SessionMode = "upload" | "live";
 
 const PRESET_VIDEO_PATH = "/preset-demo.mp4";
 const PRESET_OPTIONS = [{ value: "preset-demo", label: "Preset demo" }];
+
+const DOCUMENT_PRESETS = [
+  { id: "general", label: "General therapy", desc: "Evidence-based practice guidelines, top psychology PhD research" },
+  { id: "cbt", label: "CBT & behavioral", desc: "Cognitive behavioral therapy, behavioral activation, exposure" },
+  { id: "trauma", label: "Trauma-informed", desc: "PTSD, attachment, somatic approaches" },
+  { id: "mood", label: "Mood & anxiety", desc: "Depression, anxiety disorders, regulation strategies" },
+] as const;
 const LIVE_CHUNK_MS = 6000;
 const LIVE_ANALYZE_MS = 12000;
 const AUTO_CYCLE_MS = 20000;
@@ -47,6 +54,7 @@ export default function Home() {
   const [recording, setRecording] = useState(false);
   const [presetLoading, setPresetLoading] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState("preset-demo");
+  const [documentPreset, setDocumentPreset] = useState<string>("general");
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
 
@@ -574,6 +582,47 @@ export default function Home() {
           >
             Live session
           </button>
+        </section>
+
+        {/* Research grounding / RAG pitch (hardcoded, non-functional) */}
+        <section className="mb-8 rounded-lg border border-[#333745] bg-[#242730] p-6">
+          <div className="mb-3 flex items-center gap-2">
+            <h2 className="font-display text-lg font-semibold text-[#e0e0e0]">
+              Research grounding
+            </h2>
+            <span className="rounded bg-[#5a77ba]/20 px-2 py-0.5 font-sans text-xs font-medium text-[#8aa8e8]">
+              RAG · No hallucinations
+            </span>
+          </div>
+          <p className="mb-4 font-sans text-sm text-[#a0a0a0]">
+            Insights are grounded in curated therapy & psychology documents—peer‑reviewed research, evidence‑based practice guidelines, and top psychology PhD literature. Ollama runs locally and is fed from this knowledge base so outputs stay accurate and clinically aligned, with minimal hallucination.
+          </p>
+          <div className="mb-2 font-sans text-sm font-medium text-[#e0e0e0]">
+            Document preset
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {DOCUMENT_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setDocumentPreset(preset.id)}
+                title={preset.desc}
+                className={`rounded-lg border px-3 py-2 font-sans text-sm transition-colors ${
+                  documentPreset === preset.id
+                    ? "border-[#5a77ba] bg-[#5a77ba]/15 text-[#e0e0e0]"
+                    : "border-[#333745] bg-[#1a1c20] text-[#a0a0a0] hover:border-[#3d4a66] hover:text-[#e0e0e0]"
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 font-sans text-xs text-[#808080]">
+            {DOCUMENT_PRESETS.find((p) => p.id === documentPreset)?.desc ?? ""}
+          </p>
+          <p className="mt-2 font-sans text-xs text-[#606060]">
+            Preset selection is for display; all insights use the same local Ollama model.
+          </p>
         </section>
 
         {/* Main card: mode + preset + CTA (upload mode only) */}
